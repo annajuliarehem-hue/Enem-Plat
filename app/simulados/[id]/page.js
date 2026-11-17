@@ -1,6 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "../../../lib/supabase/server";
+import { imagensPorQuestao } from "../../../lib/imagens";
 import { finalizarSimulado } from "../actions";
+import ImagensQuestao from "../../ImagensQuestao";
 import Opcoes from "./Opcoes";
 import BotaoFinalizar from "./BotaoFinalizar";
 
@@ -33,6 +35,10 @@ export default async function Simulado({ params, searchParams }) {
     const lista = itens ?? [];
     const acertos = lista.filter((i) => i.correta).length;
     const emBranco = lista.filter((i) => !i.marcada).length;
+    const imagens = await imagensPorQuestao(
+      supabase,
+      lista.map((q) => q.questao_id)
+    );
 
     return (
       <main style={estilo}>
@@ -55,6 +61,7 @@ export default async function Simulado({ params, searchParams }) {
             <p>
               <strong>{q.enunciado}</strong>
             </p>
+            <ImagensQuestao imagens={imagens.get(q.questao_id) ?? []} />
             <ul style={{ listStyle: "none", padding: 0 }}>
               {LETRAS.map((l) => {
                 const texto = q[`alt_${l.toLowerCase()}`];
@@ -97,6 +104,7 @@ export default async function Simulado({ params, searchParams }) {
     .in("id", ids);
 
   const porId = new Map((questoes ?? []).map((q) => [q.id, q]));
+  const imagens = await imagensPorQuestao(supabase, ids);
 
   return (
     <main style={estilo}>
@@ -127,6 +135,7 @@ export default async function Simulado({ params, searchParams }) {
               <p>
                 <strong>{q.enunciado}</strong>
               </p>
+              <ImagensQuestao imagens={imagens.get(q.id) ?? []} />
               <Opcoes
                 simuladoId={simuladoId}
                 ordem={item.ordem}
