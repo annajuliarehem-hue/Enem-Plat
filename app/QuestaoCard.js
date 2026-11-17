@@ -2,8 +2,9 @@
 
 import { useActionState } from "react";
 import { responder } from "./actions";
+import ImagensQuestao from "./ImagensQuestao";
 
-export default function QuestaoCard({ questao, proximaHref }) {
+export default function QuestaoCard({ questao, proximaHref, imagens }) {
   const [resultado, formAction, pendente] = useActionState(responder, null);
   const respondida = Boolean(resultado) && !resultado.erro;
 
@@ -23,6 +24,8 @@ export default function QuestaoCard({ questao, proximaHref }) {
       <p>
         <strong>{questao.enunciado}</strong>
       </p>
+
+      <ImagensQuestao imagens={imagens} />
 
       <form action={formAction}>
         <input type="hidden" name="questao_id" value={questao.id} />
