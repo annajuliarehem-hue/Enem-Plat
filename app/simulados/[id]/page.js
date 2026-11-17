@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "../../../lib/supabase/server";
 import { finalizarSimulado } from "../actions";
 import Opcoes from "./Opcoes";
+import BotaoFinalizar from "./BotaoFinalizar";
 
 const LETRAS = ["A", "B", "C", "D", "E"];
 
@@ -135,7 +136,7 @@ export default async function Simulado({ params, searchParams }) {
             </section>
           );
         })}
-        <button type="submit">Finalizar simulado</button>
+        <BotaoFinalizar ordens={(itens ?? []).map((i) => i.ordem)} />
       </form>
     </main>
   );
