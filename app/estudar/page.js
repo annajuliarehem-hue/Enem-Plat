@@ -1,13 +1,46 @@
 import { redirect } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
 import QuestaoCard from "../QuestaoCard";
+import CamposFiltro from "../CamposFiltro";
 
-export default async function Estudar() {
+export default async function Estudar({ searchParams }) {
+  const sp = await searchParams;
+
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) redirect("/login");
 
-  const { data: sugestao } = await supabase.rpc("proxima_questao");
+  const { data: assuntosBanco } = await supabase
+    .from("assuntos")
+    .select("id, disciplina, nome")
+    .order("disciplina")
+    .order("nome");
+  const assuntos = assuntosBanco ?? [];
+  const disciplinas = [...new Set(assuntos.map((a) => a.disciplina))];
+
+  const assuntoId = assuntos.some((a) => String(a.id) === sp.assunto)
+    ? Number(sp.assunto)
+    : null;
+  const disciplina =
+    !assuntoId && disciplinas.includes(sp.disciplina) ? sp.disciplina : null;
+  const dificuldade = ["facil", "media", "dificil"].includes(sp.dificuldade)
+    ? sp.dificuldade
+    : null;
+  const tipo = ["novas", "erradas"].includes(sp.tipo) ? sp.tipo : "todas";
+
+  const params = new URLSearchParams();
+  if (assuntoId) params.set("assunto", String(assuntoId));
+  if (disciplina) params.set("disciplina", disciplina);
+  if (dificuldade) params.set("dificuldade", dificuldade);
+  if (tipo !== "todas") params.set("tipo", tipo);
+  const proximaHref = "/estudar" + (params.toString() ? `?${params.toString()}` : "");
+
+  const { data: sugestao } = await supabase.rpc("proxima_questao", {
+    p_disciplina: disciplina,
+    p_assunto_id: assuntoId,
+    p_dificuldade: dificuldade,
+    p_tipo: tipo,
+  });
   const escolhida = sugestao?.[0];
 
   let questao = null;
@@ -27,16 +60,31 @@ export default async function Estudar() {
         <a href="/">← Início</a>
       </p>
 
+      <details open={Boolean(params.toString())} style={{ marginBottom: "24px" }}>
+        <summary>Filtro de questões</summary>
+        <form method="get" action="/estudar" style={{ marginTop: "12px" }}>
+          <CamposFiltro
+            assuntos={assuntos}
+            valores={{ disciplina, assunto: assuntoId, dificuldade, tipo }}
+          />
+          <button type="submit">Aplicar filtro</button>{" "}
+          <a href="/estudar">Limpar filtro</a>
+        </form>
+      </details>
+
       {questao ? (
         <>
           <p style={{ fontSize: "14px", color: "#555" }}>
             Por que esta questão? {escolhida.motivo}
           </p>
-          <QuestaoCard key={questao.id} questao={questao} proximaHref="/estudar" />
+          <QuestaoCard key={questao.id} questao={questao} proximaHref={proximaHref} />
         </>
       ) : (
-        <p>Ainda não há questões revisadas disponíveis.</p>
+        <p>
+          Nenhuma questão encontrada
+          {params.toString() ? " com esse filtro" : " disponível"}.
+        </p>
       )}
     </main>
   );
-}
+        }
