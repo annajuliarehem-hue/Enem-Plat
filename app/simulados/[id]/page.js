@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "../../../lib/supabase/server";
 import { finalizarSimulado } from "../actions";
+import Opcoes from "./Opcoes";
 
 const LETRAS = ["A", "B", "C", "D", "E"];
 
@@ -84,7 +85,7 @@ export default async function Simulado({ params, searchParams }) {
   // ---------- Prova (simulado em andamento) ----------
   const { data: itens } = await supabase
     .from("simulado_itens")
-    .select("ordem, questao_id")
+    .select("ordem, questao_id, alternativa")
     .eq("simulado_id", simuladoId)
     .order("ordem");
 
@@ -103,8 +104,8 @@ export default async function Simulado({ params, searchParams }) {
         <a href="/simulados">← Simulados</a>
       </p>
       <p style={{ fontSize: "14px", color: "#555" }}>
-        Marque as respostas e clique em Finalizar no fim da página. Não recarregue
-        a página: as marcações ainda não são salvas automaticamente.
+        Cada resposta é salva ao ser marcada, e você pode sair e voltar depois. A
+        correção só aparece ao clicar em Finalizar, no fim da página.
       </p>
       {erro && (
         <p style={{ color: "crimson" }}>
@@ -125,12 +126,12 @@ export default async function Simulado({ params, searchParams }) {
               <p>
                 <strong>{q.enunciado}</strong>
               </p>
-              {LETRAS.map((l) => (
-                <label key={l} style={{ display: "block", margin: "6px 0" }}>
-                  <input type="radio" name={`q-${item.ordem}`} value={l} />{" "}
-                  {l}) {q[`alt_${l.toLowerCase()}`]}
-                </label>
-              ))}
+              <Opcoes
+                simuladoId={simuladoId}
+                ordem={item.ordem}
+                inicial={item.alternativa}
+                alternativas={LETRAS.map((l) => [l, q[`alt_${l.toLowerCase()}`]])}
+              />
             </section>
           );
         })}
@@ -138,4 +139,4 @@ export default async function Simulado({ params, searchParams }) {
       </form>
     </main>
   );
-              }
+}
