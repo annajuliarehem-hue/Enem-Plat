@@ -4,7 +4,18 @@ import { sair } from "./login/actions";
 export default async function Cabecalho() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  const logado = Boolean(data?.claims);
+  const claims = data?.claims;
+  const logado = Boolean(claims);
+
+  let nome = null;
+  if (claims) {
+    const { data: perfil } = await supabase
+      .from("perfis")
+      .select("nome")
+      .eq("user_id", claims.sub)
+      .maybeSingle();
+    nome = perfil?.nome ?? null;
+  }
 
   return (
     <header className="topo">
@@ -18,6 +29,20 @@ export default async function Cabecalho() {
             <a href="/simulados">Simulados</a>
             <a href="/desempenho">Desempenho</a>
             <a href="/relatorios">Relatórios</a>
+            <a
+              href="/conta"
+              aria-label="Minha conta"
+              style={{
+                display: "inline-block",
+                maxWidth: "180px",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+                verticalAlign: "middle",
+              }}
+            >
+              👤 {nome ?? "Minha conta"}
+            </a>
             <form>
               <button formAction={sair} className="btn-sair">
                 Sair
