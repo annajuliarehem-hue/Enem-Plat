@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { responder } from "./actions";
 
-export default function QuestaoCard({ questao }) {
+export default function QuestaoCard({ questao, proximaHref }) {
   const [resultado, formAction, pendente] = useActionState(responder, null);
   const respondida = Boolean(resultado) && !resultado.erro;
 
@@ -59,6 +59,11 @@ export default function QuestaoCard({ questao }) {
             {!resultado.acertou && ` A resposta certa é ${resultado.certa}.`}
           </p>
           <p>{resultado.explicacao}</p>
+          {proximaHref && (
+            <p>
+              <a href={proximaHref}>Próxima questão →</a>
+            </p>
+          )}
         </div>
       )}
     </section>
