@@ -26,6 +26,9 @@ export default async function Home() {
     <main style={{ padding: "40px", fontFamily: "sans-serif", maxWidth: "700px" }}>
       <h1>Plataforma ENEM</h1>
       <p>Conectado como {claims.email}</p>
+      <p>
+        <a href="/desempenho">Meu desempenho</a>
+      </p>
       <form>
         <button formAction={sair}>Sair</button>
       </form>
