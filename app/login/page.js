@@ -10,32 +10,40 @@ export default async function Login({ searchParams }) {
   const { erro } = await searchParams;
 
   return (
-    <main style={{ padding: "40px", fontFamily: "sans-serif", maxWidth: "400px" }}>
-      <h1>Plataforma ENEM</h1>
-      <p>Entre ou crie sua conta.</p>
+    <main className="pagina" style={{ maxWidth: "440px" }}>
+      <div className="cartao">
+        <h1 style={{ marginTop: 0 }}>Bem-vindo(a)</h1>
+        <p className="muted">Entre ou crie sua conta para estudar.</p>
 
-      {mensagens[erro] && <p style={{ color: "crimson" }}>{mensagens[erro]}</p>}
+        {mensagens[erro] && (
+          <p className="alerta" role="alert">
+            {mensagens[erro]}
+          </p>
+        )}
 
-      <form style={{ display: "grid", gap: "12px" }}>
-        <label>
-          E-mail
-          <br />
-          <input name="email" type="email" required style={{ width: "100%" }} />
-        </label>
-        <label>
-          Senha
-          <br />
-          <input
-            name="senha"
-            type="password"
-            required
-            minLength={6}
-            style={{ width: "100%" }}
-          />
-        </label>
-        <button formAction={entrar}>Entrar</button>
-        <button formAction={criarConta}>Criar conta</button>
-      </form>
+        <form className="form-grid">
+          <label>
+            E-mail
+            <input name="email" type="email" required autoComplete="email" />
+          </label>
+          <label>
+            Senha
+            <input
+              name="senha"
+              type="password"
+              required
+              minLength={6}
+              autoComplete="current-password"
+            />
+          </label>
+          <div className="acoes">
+            <button formAction={entrar}>Entrar</button>
+            <button formAction={criarConta} className="secundario">
+              Criar conta
+            </button>
+          </div>
+        </form>
+      </div>
     </main>
   );
 }
