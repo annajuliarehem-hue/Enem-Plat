@@ -29,6 +29,7 @@ export default async function Cabecalho() {
             <a href="/simulados">Simulados</a>
             <a href="/desempenho">Desempenho</a>
             <a href="/relatorios">Relatórios</a>
+            <a href="/ranking">Ranking</a>
             <a
               href="/conta"
               aria-label="Minha conta"
