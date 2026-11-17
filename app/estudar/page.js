@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
+import { imagensPorQuestao } from "../../lib/imagens";
 import QuestaoCard from "../QuestaoCard";
 import CamposFiltro from "../CamposFiltro";
 
@@ -44,6 +45,7 @@ export default async function Estudar({ searchParams }) {
   const escolhida = sugestao?.[0];
 
   let questao = null;
+  let imagens = [];
   if (escolhida) {
     const { data: q } = await supabase
       .from("questoes")
@@ -51,6 +53,10 @@ export default async function Estudar({ searchParams }) {
       .eq("id", escolhida.questao_id)
       .single();
     questao = q;
+    if (q) {
+      const mapa = await imagensPorQuestao(supabase, [q.id]);
+      imagens = mapa.get(q.id) ?? [];
+    }
   }
 
   return (
@@ -77,7 +83,12 @@ export default async function Estudar({ searchParams }) {
           <p style={{ fontSize: "14px", color: "#555" }}>
             Por que esta questão? {escolhida.motivo}
           </p>
-          <QuestaoCard key={questao.id} questao={questao} proximaHref={proximaHref} />
+          <QuestaoCard
+            key={questao.id}
+            questao={questao}
+            proximaHref={proximaHref}
+            imagens={imagens}
+          />
         </>
       ) : (
         <p>
@@ -87,4 +98,4 @@ export default async function Estudar({ searchParams }) {
       )}
     </main>
   );
-        }
+}
