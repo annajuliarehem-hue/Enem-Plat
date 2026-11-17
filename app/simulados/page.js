@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
 import { criarSimulado } from "./actions";
+import CamposFiltro from "../CamposFiltro";
 
 const mensagens = {
   andamento: "Você já tem um simulado em andamento. Termine-o antes de criar outro.",
-  criar:
-    "Não foi possível criar o simulado. Verifique se há questões revisadas disponíveis.",
+  vazio: "Nenhuma questão revisada disponível com esse filtro. Tente um filtro mais amplo.",
+  criar: "Não foi possível criar o simulado. Tente novamente.",
 };
 
 export default async function Simulados({ searchParams }) {
@@ -16,6 +17,11 @@ export default async function Simulados({ searchParams }) {
   if (!data?.claims) redirect("/login");
 
   const { data: lista } = await supabase.rpc("meus_simulados");
+  const { data: assuntos } = await supabase
+    .from("assuntos")
+    .select("id, disciplina, nome")
+    .order("disciplina")
+    .order("nome");
 
   return (
     <main style={{ padding: "40px", fontFamily: "sans-serif", maxWidth: "700px" }}>
@@ -28,12 +34,12 @@ export default async function Simulados({ searchParams }) {
 
       <h2>Novo simulado</h2>
       <p style={{ fontSize: "14px", color: "#555" }}>
-        As questões são escolhidas pelos seus assuntos de menor domínio estimado.
-        Se houver menos questões revisadas que o número escolhido, o simulado terá
-        só as disponíveis.
+        As questões são escolhidas pelos seus assuntos de menor domínio estimado,
+        dentro do filtro que você definir. Se houver menos questões revisadas que
+        o número escolhido, o simulado terá só as disponíveis.
       </p>
       <form action={criarSimulado}>
-        <label>
+        <label style={{ display: "block", marginBottom: "10px" }}>
           Número de questões:{" "}
           <select name="qtd" defaultValue="10">
             <option value="5">5</option>
@@ -42,7 +48,8 @@ export default async function Simulados({ searchParams }) {
             <option value="20">20</option>
             <option value="30">30</option>
           </select>
-        </label>{" "}
+        </label>
+        <CamposFiltro assuntos={assuntos ?? []} valores={{}} />
         <button type="submit">Criar simulado</button>
       </form>
 
@@ -70,4 +77,4 @@ export default async function Simulados({ searchParams }) {
       </ul>
     </main>
   );
-              }
+}
