@@ -1,9 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export default function BotaoFinalizar({ ordens }) {
   const [emBranco, setEmBranco] = useState(null);
+  const [respondidas, setRespondidas] = useState(0);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const form = ref.current?.closest("form");
+    if (!form) return;
+
+    function contar() {
+      const dados = new FormData(form);
+      setRespondidas(ordens.filter((o) => dados.get(`q-${o}`)).length);
+    }
+
+    contar();
+    form.addEventListener("change", contar);
+    return () => form.removeEventListener("change", contar);
+  }, [ordens]);
 
   function conferir(e) {
     const form = e.currentTarget.form;
@@ -17,35 +33,49 @@ export default function BotaoFinalizar({ ordens }) {
     }
   }
 
-  if (emBranco) {
-    const plural = emBranco.length > 1;
-    return (
-      <div
-        style={{
-          border: "1px solid #a15c00",
-          borderRadius: "8px",
-          padding: "12px",
-        }}
-      >
-        <p>
-          <strong>Atenção:</strong> {plural ? "as questões" : "a questão"}{" "}
-          {emBranco.join(", ")} {plural ? "estão" : "está"} em branco. Deseja
-          finalizar mesmo assim?
-        </p>
-        <p style={{ fontSize: "14px", color: "#555" }}>
-          Questões em branco não entram nos cálculos de domínio.
-        </p>
-        <button type="button" onClick={() => setEmBranco(null)}>
-          Voltar e responder
-        </button>{" "}
-        <button type="submit">Finalizar mesmo assim</button>
-      </div>
-    );
-  }
+  const total = ordens.length;
+  const pct = total > 0 ? Math.round((100 * respondidas) / total) : 0;
 
   return (
-    <button type="button" onClick={conferir}>
-      Finalizar simulado
-    </button>
+    <div className="barra-envio" ref={ref}>
+      <div className="barra-envio-linha">
+        <div>
+          <div className="nota">
+            Respondidas: {respondidas} de {total}
+          </div>
+          <div
+            className="barra fina"
+            role="progressbar"
+            aria-label="Questões respondidas"
+            aria-valuenow={pct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <span style={{ width: `${pct}%` }} />
+          </div>
+        </div>
+        <button type="button" onClick={conferir}>
+          Finalizar
+        </button>
+      </div>
+
+      {emBranco && (
+        <div className="aviso-info" role="alert" style={{ marginBottom: 0 }}>
+          <p style={{ marginTop: 0 }}>
+            <strong>Atenção:</strong>{" "}
+            {emBranco.length > 1 ? "as questões" : "a questão"} {emBranco.join(", ")}{" "}
+            {emBranco.length > 1 ? "estão" : "está"} em branco. Deseja finalizar
+            mesmo assim?
+          </p>
+          <p className="nota">Questões em branco não entram nos cálculos de domínio.</p>
+          <div className="acoes">
+            <button type="button" className="secundario" onClick={() => setEmBranco(null)}>
+              Voltar e responder
+            </button>
+            <button type="submit">Finalizar mesmo assim</button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
