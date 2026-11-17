@@ -1,8 +1,13 @@
 import { redirect } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
 
-const th = { textAlign: "left", borderBottom: "2px solid #999", padding: "4px 12px 4px 0" };
-const td = { borderBottom: "1px solid #ddd", padding: "4px 12px 4px 0" };
+const ICONES = { Biologia: "🧬", Física: "⚡", Química: "🧪" };
+
+function nivel(pct) {
+  if (pct >= 70) return { classe: "ok", rotulo: "Forte" };
+  if (pct >= 40) return { classe: "medio", rotulo: "Em desenvolvimento" };
+  return { classe: "baixo", rotulo: "Precisa de atenção" };
+}
 
 function formatarDia(d) {
   const [, mes, dia] = d.split("-");
@@ -26,135 +31,213 @@ export default async function Relatorios() {
 
   const porAssunto = desempenho.data ?? [];
   const porDisciplina = disciplinas.data ?? [];
+  const dias = evolucao.data ?? [];
+  const listaErros = erros.data ?? [];
+  const listaRecorrentes = recorrentes.data ?? [];
+
   const totalRespostas = porDisciplina.reduce((s, d) => s + Number(d.respostas), 0);
+  const qtdPendentes = Number(pendentes.data ?? 0);
+  const maxDia = Math.max(1, ...dias.map((d) => Number(d.respostas)));
 
   const reforcar = porAssunto
     .filter((a) => Number(a.respondidas) >= 2 && Number(a.dominio_pct) < 50)
     .sort((a, b) => Number(a.dominio_pct) - Number(b.dominio_pct))
     .slice(0, 3);
 
-  const qtdPendentes = Number(pendentes.data ?? 0);
-
   return (
-    <main style={{ padding: "40px", fontFamily: "sans-serif", maxWidth: "800px" }}>
-      <h1>Relatórios</h1>
-      <p>
-        <a href="/">← Início</a>
+    <main className="pagina">
+      <div className="cab-pagina">
+        <h1>Relatórios</h1>
+        <p>O que seus dados dizem sobre o seu estudo.</p>
+      </div>
+      <p className="nota" style={{ marginTop: 0 }}>
+        Números calculados a partir das suas respostas (todas as tentativas). Não
+        é a TRI oficial do ENEM.
       </p>
-      <p style={{ fontSize: "14px", color: "#555" }}>
-        Números calculados a partir das suas respostas (todas as tentativas).
-        Não é a TRI oficial do ENEM.
-      </p>
 
-      <h2>Recomendações</h2>
-      {totalRespostas < 20 && (
-        <p style={{ color: "#a15c00" }}>
-          Você tem apenas {totalRespostas} respostas. Com tão poucos dados, estas
-          conclusões são frágeis.
-        </p>
-      )}
-      <ul>
-        {reforcar.map((a) => (
-          <li key={a.assunto_id}>
-            Reforçar <strong>{a.assunto}</strong> ({a.disciplina}): domínio
-            estimado de {a.dominio_pct}% com {a.respondidas} questões respondidas.
-          </li>
-        ))}
-        {qtdPendentes > 0 && (
-          <li>
-            Fazer as <strong>{qtdPendentes}</strong> revisões pendentes hoje.
-          </li>
-        )}
-        {reforcar.length === 0 && qtdPendentes === 0 && (
-          <li>Nenhuma recomendação específica por enquanto. Continue respondendo questões.</li>
-        )}
-      </ul>
-
-      <h2>Por disciplina</h2>
-      {porDisciplina.length === 0 ? (
-        <p>Sem respostas ainda.</p>
-      ) : (
-        <table style={{ borderCollapse: "collapse", width: "100%" }}>
-          <thead>
-            <tr>
-              <th style={th}>Disciplina</th>
-              <th style={th}>Respostas</th>
-              <th style={th}>Acertos</th>
-              <th style={th}>Taxa de acerto</th>
-            </tr>
-          </thead>
-          <tbody>
-            {porDisciplina.map((d) => (
-              <tr key={d.disciplina}>
-                <td style={td}>{d.disciplina}</td>
-                <td style={td}>{d.respostas}</td>
-                <td style={td}>{d.acertos}</td>
-                <td style={td}>{d.taxa_pct}%</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-
-      <h2>Evolução (últimos 30 dias)</h2>
-      {(evolucao.data ?? []).length === 0 && <p>Sem respostas no período.</p>}
-      {(evolucao.data ?? []).map((d) => {
-        const pct = Math.round((100 * Number(d.acertos)) / Number(d.respostas));
-        return (
-          <div
-            key={d.dia}
-            style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}
-          >
-            <span style={{ width: "48px" }}>{formatarDia(d.dia)}</span>
-            <div style={{ background: "#ddd", width: "200px", height: "10px" }}>
-              <div style={{ width: `${pct}%`, height: "10px", background: "#2e7d32" }} />
+      <section className="secao">
+        <h2>
+          <span aria-hidden="true">💡</span> Recomendações
+        </h2>
+        <div className="cartao">
+          {totalRespostas < 20 && (
+            <p className="aviso-info" style={{ marginTop: 0 }}>
+              Você tem apenas {totalRespostas}{" "}
+              {totalRespostas === 1 ? "resposta" : "respostas"}. Com tão poucos
+              dados, estas conclusões são frágeis.
+            </p>
+          )}
+          {reforcar.map((a) => (
+            <div className="reco" key={a.assunto_id}>
+              <span className="reco-icone" aria-hidden="true">
+                🎯
+              </span>
+              <div>
+                <strong>Reforçar {a.assunto}</strong> ({a.disciplina})
+                <div className="nota">
+                  Domínio estimado de {a.dominio_pct}% com {a.respondidas} questões
+                  respondidas.
+                </div>
+              </div>
             </div>
-            <span>
-              {d.acertos}/{d.respostas} ({pct}%)
-            </span>
-          </div>
-        );
-      })}
-
-      <h2>Assuntos com mais erros</h2>
-      {(erros.data ?? []).length === 0 ? (
-        <p>Nenhum erro registrado.</p>
-      ) : (
-        <table style={{ borderCollapse: "collapse", width: "100%" }}>
-          <thead>
-            <tr>
-              <th style={th}>Disciplina</th>
-              <th style={th}>Assunto</th>
-              <th style={th}>Erros</th>
-              <th style={th}>Respostas</th>
-            </tr>
-          </thead>
-          <tbody>
-            {erros.data.map((e) => (
-              <tr key={`${e.disciplina}-${e.assunto}`}>
-                <td style={td}>{e.disciplina}</td>
-                <td style={td}>{e.assunto}</td>
-                <td style={td}>{e.erros}</td>
-                <td style={td}>{e.respostas}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-
-      <h2>Questões que você erra repetidamente</h2>
-      {(recorrentes.data ?? []).length === 0 ? (
-        <p>Nenhuma questão com 2 ou mais erros.</p>
-      ) : (
-        <ul>
-          {recorrentes.data.map((q) => (
-            <li key={q.questao_id}>
-              <strong>{q.assunto}</strong>: {q.enunciado}… ({q.erros} erros em{" "}
-              {q.tentativas} tentativas)
-            </li>
           ))}
-        </ul>
-      )}
+          {qtdPendentes > 0 && (
+            <div className="reco">
+              <span className="reco-icone" aria-hidden="true">
+                🔁
+              </span>
+              <div>
+                <strong>
+                  Fazer {qtdPendentes === 1 ? "a revisão pendente" : `as ${qtdPendentes} revisões pendentes`}{" "}
+                  de hoje
+                </strong>
+                <div className="nota">
+                  <a href="/estudar">Ir para Estudar</a>
+                </div>
+              </div>
+            </div>
+          )}
+          {reforcar.length === 0 && qtdPendentes === 0 && (
+            <p className="muted" style={{ margin: 0 }}>
+              Nenhuma recomendação específica por enquanto. Continue respondendo
+              questões.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section className="secao">
+        <h2>
+          <span aria-hidden="true">📊</span> Por disciplina
+        </h2>
+        {porDisciplina.length === 0 ? (
+          <p className="muted">Sem respostas ainda.</p>
+        ) : (
+          <div className="disc-grid">
+            {porDisciplina.map((d) => {
+              const taxa = Number(d.taxa_pct);
+              const n = nivel(taxa);
+              return (
+                <div className="cartao" key={d.disciplina}>
+                  <div className="disc-topo">
+                    <span className="disc-icone" aria-hidden="true">
+                      {ICONES[d.disciplina] ?? "📖"}
+                    </span>
+                    <strong>{d.disciplina}</strong>
+                  </div>
+                  <div className="disc-pct">{taxa}%</div>
+                  <div className="nota" style={{ marginBottom: "8px" }}>
+                    {d.acertos} acertos em {d.respostas} respostas
+                  </div>
+                  <span className={`chip ${n.classe}`}>{n.rotulo}</span>
+                  <div className="barra fina" style={{ marginTop: "10px" }}>
+                    <span className={n.classe} style={{ width: `${taxa}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <section className="secao">
+        <h2>
+          <span aria-hidden="true">📈</span> Evolução (últimos 30 dias)
+        </h2>
+        {dias.length === 0 ? (
+          <p className="muted">Sem respostas no período.</p>
+        ) : (
+          <div className="cartao">
+            <div className="legenda">
+              <span>
+                <i className="pt" style={{ background: "var(--ok-barra)" }} />
+                Acertos
+              </span>
+              <span>
+                <i className="pt" style={{ background: "var(--baixo-barra)" }} />
+                Erros
+              </span>
+              <span>Mostrando só os dias com respostas</span>
+            </div>
+            <div className="grafico" role="group" aria-label="Respostas por dia">
+              {dias.map((d) => {
+                const resp = Number(d.respostas);
+                const ac = Number(d.acertos);
+                const er = resp - ac;
+                const texto = `${formatarDia(d.dia)}: ${ac} acertos em ${resp} respostas`;
+                return (
+                  <div className="col" key={d.dia} role="img" aria-label={texto} title={texto}>
+                    <span className="num">{resp}</span>
+                    <div className="col-pilha">
+                      <span className="a" style={{ height: `${(ac / maxDia) * 100}%` }} />
+                      <span className="e" style={{ height: `${(er / maxDia) * 100}%` }} />
+                    </div>
+                    <small>{formatarDia(d.dia)}</small>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section className="secao">
+        <h2>
+          <span aria-hidden="true">⚠️</span> Assuntos com mais erros
+        </h2>
+        {listaErros.length === 0 ? (
+          <p className="muted">Nenhum erro registrado.</p>
+        ) : (
+          <div className="cartao">
+            {listaErros.map((e) => {
+              const taxa = Math.round((100 * Number(e.erros)) / Number(e.respostas));
+              return (
+                <div className="linha" key={`${e.disciplina}-${e.assunto}`}>
+                  <div>
+                    <strong>{e.assunto}</strong>
+                    <div className="nota">{e.disciplina}</div>
+                  </div>
+                  <div style={{ textAlign: "right" }}>
+                    <span className="chip baixo">
+                      {e.erros} {Number(e.erros) === 1 ? "erro" : "erros"}
+                    </span>
+                    <div className="nota">em {e.respostas} respostas</div>
+                  </div>
+                  <div className="linha-barra">
+                    <div className="barra fina" aria-hidden="true">
+                      <span className="baixo" style={{ width: `${taxa}%` }} />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <section className="secao">
+        <h2>
+          <span aria-hidden="true">🔄</span> Questões que você erra repetidamente
+        </h2>
+        {listaRecorrentes.length === 0 ? (
+          <p className="muted">Nenhuma questão com 2 ou mais erros.</p>
+        ) : (
+          <div className="cartao">
+            {listaRecorrentes.map((q) => (
+              <div className="linha" key={q.questao_id}>
+                <div>
+                  <strong>{q.assunto}</strong>
+                  <div className="nota">{q.enunciado}…</div>
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <span className="chip baixo">{q.erros} erros</span>
+                  <div className="nota">em {q.tentativas} tentativas</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </main>
   );
 }
