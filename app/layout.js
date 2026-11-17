@@ -1,3 +1,6 @@
+import "./globals.css";
+import Cabecalho from "./Cabecalho";
+
 export const metadata = {
   title: "Plataforma ENEM",
   description: "Estudos personalizados para o ENEM",
@@ -6,7 +9,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      <body>
+        <Cabecalho />
+        {children}
+      </body>
     </html>
   );
 }
