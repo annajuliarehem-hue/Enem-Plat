@@ -13,12 +13,11 @@ const TIPOS = [
 
 export default function CamposFiltro({ assuntos, valores }) {
   const disciplinas = [...new Set(assuntos.map((a) => a.disciplina))];
-  const campo = { display: "block", marginBottom: "10px" };
 
   return (
-    <>
-      <label style={campo}>
-        Disciplina:{" "}
+    <div className="filtros">
+      <label className="campo">
+        Disciplina
         <select name="disciplina" defaultValue={valores.disciplina ?? ""}>
           <option value="">Todas</option>
           {disciplinas.map((d) => (
@@ -29,8 +28,8 @@ export default function CamposFiltro({ assuntos, valores }) {
         </select>
       </label>
 
-      <label style={campo}>
-        Assunto (se escolher um, a disciplina é ignorada):{" "}
+      <label className="campo">
+        Assunto (se escolher um, a disciplina é ignorada)
         <select
           name="assunto"
           defaultValue={valores.assunto ? String(valores.assunto) : ""}
@@ -50,8 +49,8 @@ export default function CamposFiltro({ assuntos, valores }) {
         </select>
       </label>
 
-      <label style={campo}>
-        Dificuldade:{" "}
+      <label className="campo">
+        Dificuldade
         <select name="dificuldade" defaultValue={valores.dificuldade ?? ""}>
           {DIFICULDADES.map(([valor, rotulo]) => (
             <option key={valor} value={valor}>
@@ -61,8 +60,8 @@ export default function CamposFiltro({ assuntos, valores }) {
         </select>
       </label>
 
-      <label style={campo}>
-        Tipo:{" "}
+      <label className="campo">
+        Tipo
         <select name="tipo" defaultValue={valores.tipo ?? "todas"}>
           {TIPOS.map(([valor, rotulo]) => (
             <option key={valor} value={valor}>
@@ -71,6 +70,6 @@ export default function CamposFiltro({ assuntos, valores }) {
           ))}
         </select>
       </label>
-    </>
+    </div>
   );
-            }
+}
