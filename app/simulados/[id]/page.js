@@ -8,6 +8,12 @@ import BotaoFinalizar from "./BotaoFinalizar";
 
 const LETRAS = ["A", "B", "C", "D", "E"];
 
+function nivel(pct) {
+  if (pct >= 70) return "ok";
+  if (pct >= 40) return "medio";
+  return "baixo";
+}
+
 export default async function Simulado({ params, searchParams }) {
   const { id } = await params;
   const { erro } = await searchParams;
@@ -25,8 +31,6 @@ export default async function Simulado({ params, searchParams }) {
     .maybeSingle();
   if (!simulado) notFound();
 
-  const estilo = { padding: "40px", fontFamily: "sans-serif", maxWidth: "700px" };
-
   // ---------- Resultado (simulado finalizado) ----------
   if (simulado.finalizado_em) {
     const { data: itens } = await supabase.rpc("resultado_simulado", {
@@ -35,57 +39,86 @@ export default async function Simulado({ params, searchParams }) {
     const lista = itens ?? [];
     const acertos = lista.filter((i) => i.correta).length;
     const emBranco = lista.filter((i) => !i.marcada).length;
+    const respondidas = lista.length - emBranco;
+    const pct = lista.length > 0 ? Math.round((100 * acertos) / lista.length) : 0;
+    const pontos = 50 + 10 * respondidas;
     const imagens = await imagensPorQuestao(
       supabase,
       lista.map((q) => q.questao_id)
     );
 
     return (
-      <main style={estilo}>
-        <h1>Resultado do simulado</h1>
-        <p>
-          <a href="/simulados">← Simulados</a>
-        </p>
-        <p>
-          <strong>
-            {acertos} de {lista.length} acertos
-          </strong>
-          {emBranco > 0 && ` (${emBranco} em branco)`}
-        </p>
+      <main className="pagina" style={{ maxWidth: "760px" }}>
+        <div className="cab-pagina">
+          <h1>Resultado do simulado</h1>
+          <p>
+            <a href="/simulados">← Simulados</a>
+          </p>
+        </div>
 
-        {lista.map((q) => (
-          <section key={q.ordem} style={{ marginBottom: "28px" }}>
-            <small>
-              Questão {q.ordem} · {q.disciplina} · {q.assunto}
-            </small>
-            <p>
-              <strong>{q.enunciado}</strong>
-            </p>
-            <ImagensQuestao imagens={imagens.get(q.questao_id) ?? []} />
-            <ul style={{ listStyle: "none", padding: 0 }}>
+        <section className="cartao" style={{ marginBottom: "20px" }}>
+          <div className="resumo">
+            <div>
+              <div className="resumo-pct">{pct}%</div>
+              <div className="nota">de acertos</div>
+            </div>
+            <div style={{ flex: 1, minWidth: "200px" }}>
+              <p style={{ margin: "0 0 8px" }}>
+                <strong>
+                  {acertos} de {lista.length} questões
+                </strong>
+                {emBranco > 0 && ` · ${emBranco} em branco`}
+              </p>
+              <div className="barra" aria-hidden="true">
+                <span className={nivel(pct)} style={{ width: `${pct}%` }} />
+              </div>
+              <p className="nota" style={{ marginBottom: 0 }}>
+                ⭐ Você ganhou {pontos} pontos neste simulado.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {lista.map((q) => {
+          const status = q.correta ? "ok" : q.marcada ? "baixo" : "medio";
+          const rotulo = q.correta ? "Acertou" : q.marcada ? "Errou" : "Em branco";
+          return (
+            <section key={q.ordem} className="cartao" style={{ marginBottom: "12px" }}>
+              <div className="q-topo">
+                <span className="chip">Questão {q.ordem}</span>
+                <span className={`chip ${status}`}>{rotulo}</span>
+                <span className="nota">
+                  {q.disciplina} · {q.assunto}
+                </span>
+              </div>
+              <p className="enunciado">{q.enunciado}</p>
+              <ImagensQuestao imagens={imagens.get(q.questao_id) ?? []} />
               {LETRAS.map((l) => {
                 const texto = q[`alt_${l.toLowerCase()}`];
                 const certa = l === q.gabarito;
                 const errada = l === q.marcada && !certa;
+                const tag = [certa && "✔ Gabarito", l === q.marcada && "Sua resposta"]
+                  .filter(Boolean)
+                  .join(" · ");
                 return (
-                  <li
+                  <div
                     key={l}
-                    style={{
-                      fontWeight: certa ? "bold" : "normal",
-                      color: certa ? "#2e7d32" : errada ? "crimson" : "inherit",
-                    }}
+                    className={`opcao-res${certa ? " certa" : errada ? " errada" : ""}`}
                   >
-                    {l}) {texto}
-                    {certa && " ✔ (gabarito)"}
-                    {l === q.marcada && " ← sua resposta"}
-                  </li>
+                    <span className="opcao-letra">{l}</span>
+                    <span>{texto}</span>
+                    {tag && <span className="tag">{tag}</span>}
+                  </div>
                 );
               })}
-            </ul>
-            {!q.marcada && <p style={{ color: "#a15c00" }}>Você deixou em branco.</p>}
-            {q.explicacao && <p>{q.explicacao}</p>}
-          </section>
-        ))}
+              {q.explicacao && (
+                <div className="explicacao">
+                  <strong>Explicação:</strong> {q.explicacao}
+                </div>
+              )}
+            </section>
+          );
+        })}
       </main>
     );
   }
@@ -107,17 +140,19 @@ export default async function Simulado({ params, searchParams }) {
   const imagens = await imagensPorQuestao(supabase, ids);
 
   return (
-    <main style={estilo}>
-      <h1>Simulado em andamento</h1>
-      <p>
-        <a href="/simulados">← Simulados</a>
-      </p>
-      <p style={{ fontSize: "14px", color: "#555" }}>
+    <main className="pagina" style={{ maxWidth: "760px" }}>
+      <div className="cab-pagina">
+        <h1>Simulado em andamento</h1>
+        <p>
+          <a href="/simulados">← Simulados</a>
+        </p>
+      </div>
+      <p className="nota" style={{ marginTop: 0 }}>
         Cada resposta é salva ao ser marcada, e você pode sair e voltar depois. A
-        correção só aparece ao clicar em Finalizar, no fim da página.
+        correção só aparece ao finalizar.
       </p>
       {erro && (
-        <p style={{ color: "crimson" }}>
+        <p className="alerta" role="alert">
           Não foi possível finalizar. Tente novamente.
         </p>
       )}
@@ -128,13 +163,12 @@ export default async function Simulado({ params, searchParams }) {
           const q = porId.get(item.questao_id);
           if (!q) return null;
           return (
-            <section key={item.ordem} style={{ marginBottom: "28px" }}>
-              <small>
-                Questão {item.ordem} · {q.assuntos?.disciplina}
-              </small>
-              <p>
-                <strong>{q.enunciado}</strong>
-              </p>
+            <section key={item.ordem} className="cartao" style={{ marginBottom: "12px" }}>
+              <div className="q-topo">
+                <span className="chip">Questão {item.ordem}</span>
+                <span className="nota">{q.assuntos?.disciplina}</span>
+              </div>
+              <p className="enunciado">{q.enunciado}</p>
               <ImagensQuestao imagens={imagens.get(q.id) ?? []} />
               <Opcoes
                 simuladoId={simuladoId}
@@ -149,4 +183,4 @@ export default async function Simulado({ params, searchParams }) {
       </form>
     </main>
   );
-}
+        }
