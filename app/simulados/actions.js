@@ -17,6 +17,16 @@ export async function criarSimulado(formData) {
   redirect(`/simulados/${data}`);
 }
 
+export async function salvarResposta(simuladoId, ordem, alternativa) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("salvar_resposta_simulado", {
+    p_simulado_id: Number(simuladoId),
+    p_ordem: Number(ordem),
+    p_alternativa: String(alternativa),
+  });
+  return { ok: !error };
+}
+
 export async function finalizarSimulado(formData) {
   const id = Number(formData.get("simulado_id"));
 
