@@ -19,18 +19,21 @@ export default function Opcoes({ simuladoId, ordem, inicial, alternativas }) {
   return (
     <div>
       {alternativas.map(([letra, texto]) => (
-        <label key={letra} style={{ display: "block", margin: "6px 0" }}>
+        <label key={letra} className="opcao">
           <input
             type="radio"
             name={`q-${ordem}`}
             value={letra}
             defaultChecked={inicial === letra}
             onChange={() => aoMarcar(letra)}
-          />{" "}
-          {letra}) {texto}
+          />
+          <span className="opcao-letra">{letra}</span>
+          <span>{texto}</span>
         </label>
       ))}
-      <small style={{ color: "#555" }}>{estado}</small>
+      <small className="muted" aria-live="polite">
+        {estado}
+      </small>
     </div>
   );
-      }
+}
