@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./componentes.css";
 import Cabecalho from "./Cabecalho";
 
 export const metadata = {
