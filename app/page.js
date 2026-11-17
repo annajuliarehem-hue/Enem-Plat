@@ -16,10 +16,13 @@ export default async function Home() {
     );
   }
 
+  const { data: pendentes } = await supabase.rpc("revisoes_pendentes");
+
   return (
     <main style={{ padding: "40px", fontFamily: "sans-serif", maxWidth: "700px" }}>
       <h1>Plataforma ENEM</h1>
       <p>Conectado como {claims.email}</p>
+      <p>Revisões pendentes hoje: {pendentes ?? 0}</p>
 
       <p>
         <a href="/estudar">Estudar</a>
