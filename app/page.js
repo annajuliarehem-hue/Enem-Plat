@@ -30,6 +30,9 @@ export default async function Home() {
       <p>
         <a href="/desempenho">Meu desempenho</a>
       </p>
+      <p>
+        <a href="/relatorios">Relatórios</a>
+      </p>
 
       <form>
         <button formAction={sair}>Sair</button>
