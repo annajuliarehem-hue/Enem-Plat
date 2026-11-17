@@ -28,6 +28,9 @@ export default async function Home() {
         <a href="/estudar">Estudar</a>
       </p>
       <p>
+        <a href="/simulados">Simulados</a>
+      </p>
+      <p>
         <a href="/desempenho">Meu desempenho</a>
       </p>
       <p>
