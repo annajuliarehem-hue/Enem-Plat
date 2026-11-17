@@ -1,5 +1,6 @@
 import { createClient } from "../lib/supabase/server";
 import { sair } from "./login/actions";
+import QuestaoCard from "./QuestaoCard";
 
 export default async function Home() {
   const supabase = await createClient();
@@ -32,21 +33,7 @@ export default async function Home() {
       <h2>Questões de teste</h2>
       {error && <p style={{ color: "crimson" }}>Erro ao carregar as questões.</p>}
       {questoes?.map((q) => (
-        <section key={q.id} style={{ marginBottom: "24px" }}>
-          <small>
-            {q.assuntos?.disciplina} · {q.assuntos?.nome}
-          </small>
-          <p>
-            <strong>{q.enunciado}</strong>
-          </p>
-          <ul style={{ listStyle: "none", padding: 0 }}>
-            <li>A) {q.alt_a}</li>
-            <li>B) {q.alt_b}</li>
-            <li>C) {q.alt_c}</li>
-            <li>D) {q.alt_d}</li>
-            <li>E) {q.alt_e}</li>
-          </ul>
-        </section>
+        <QuestaoCard key={q.id} questao={q} />
       ))}
     </main>
   );
