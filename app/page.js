@@ -1,4 +1,5 @@
 import { createClient } from "../lib/supabase/server";
+import { MODULOS, EMOJI_TAG } from "../lib/nivelamento";
 
 const CONQUISTAS = [
   { icone: "🌱", titulo: "Primeiro passo", desc: "Responda 1 questão", ok: (p) => p.total >= 1 },
@@ -31,9 +32,10 @@ export default async function Home() {
     );
   }
 
-  const [progresso, pendentes] = await Promise.all([
+  const [progresso, pendentes, geralRes] = await Promise.all([
     supabase.rpc("meu_progresso"),
     supabase.rpc("revisoes_pendentes"),
+    supabase.rpc("nivelamento_geral"),
   ]);
 
   const p0 = progresso.data?.[0] ?? {};
@@ -46,6 +48,9 @@ export default async function Home() {
     hoje: Boolean(p0.respondeu_hoje),
   };
   const qtdPendentes = Number(pendentes.data ?? 0);
+
+  const g = geralRes.data?.[0] ?? {};
+  const modulosFeitos = Number(g.modulos ?? 0);
 
   const xp = p.total * 10 + p.simulados * 50;
   const nivel = Math.floor(Math.sqrt(xp / 100)) + 1;
@@ -63,7 +68,32 @@ export default async function Home() {
     <main className="pagina">
       <h1 style={{ marginTop: 0 }}>Olá! Pronto para estudar?</h1>
 
-      <section className="cartao" aria-label="Seu nível">
+      {modulosFeitos < MODULOS.length ? (
+        <section
+          className="cartao"
+          aria-label="Nivelamento"
+          style={{ borderColor: "var(--primary)", marginBottom: "12px" }}
+        >
+          <h2 style={{ marginTop: 0 }}>🧭 Faça seu nivelamento</h2>
+          <p className="muted">
+            {modulosFeitos} de {MODULOS.length} módulos concluídos. Descubra seu
+            ponto de partida em Física, Química e Biologia.
+          </p>
+          <a className="btn" href="/nivelamento">
+            {modulosFeitos === 0 ? "Começar nivelamento" : "Continuar nivelamento"}
+          </a>
+        </section>
+      ) : (
+        <section className="cartao" aria-label="Seu nível" style={{ marginBottom: "12px" }}>
+          <div className="stat-rotulo">Seu nível geral (nivelamento)</div>
+          <div className="stat-valor">
+            {EMOJI_TAG[g.tag] ?? "🏅"} {g.tag}
+          </div>
+          <a href="/nivelamento">Ver detalhes</a>
+        </section>
+      )}
+
+      <section className="cartao" aria-label="Seu nível de pontos">
         <div className="nivel">
           <div className="nivel-selo" aria-hidden="true">
             {nivel}
@@ -145,4 +175,4 @@ export default async function Home() {
       </p>
     </main>
   );
-          }
+}
