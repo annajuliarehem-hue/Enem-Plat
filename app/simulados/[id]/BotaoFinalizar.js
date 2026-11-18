@@ -2,7 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export default function BotaoFinalizar({ ordens }) {
+export default function BotaoFinalizar({
+  ordens,
+  rotulos,
+  rotuloBotao = "Finalizar",
+  rotuloConfirmar = "Finalizar mesmo assim",
+  avisoBranco = "Questões em branco não entram nos cálculos de domínio.",
+}) {
   const [emBranco, setEmBranco] = useState(null);
   const [respondidas, setRespondidas] = useState(0);
   const ref = useRef(null);
@@ -35,6 +41,8 @@ export default function BotaoFinalizar({ ordens }) {
 
   const total = ordens.length;
   const pct = total > 0 ? Math.round((100 * respondidas) / total) : 0;
+  const nomes = (lista) =>
+    lista.map((o) => (rotulos ? rotulos[ordens.indexOf(o)] : o));
 
   return (
     <div className="barra-envio" ref={ref}>
@@ -55,7 +63,7 @@ export default function BotaoFinalizar({ ordens }) {
           </div>
         </div>
         <button type="button" onClick={conferir}>
-          Finalizar
+          {rotuloBotao}
         </button>
       </div>
 
@@ -63,16 +71,16 @@ export default function BotaoFinalizar({ ordens }) {
         <div className="aviso-info" role="alert" style={{ marginBottom: 0 }}>
           <p style={{ marginTop: 0 }}>
             <strong>Atenção:</strong>{" "}
-            {emBranco.length > 1 ? "as questões" : "a questão"} {emBranco.join(", ")}{" "}
-            {emBranco.length > 1 ? "estão" : "está"} em branco. Deseja finalizar
-            mesmo assim?
+            {emBranco.length > 1 ? "as questões" : "a questão"}{" "}
+            {nomes(emBranco).join(", ")} {emBranco.length > 1 ? "estão" : "está"} em
+            branco. Deseja continuar mesmo assim?
           </p>
-          <p className="nota">Questões em branco não entram nos cálculos de domínio.</p>
+          <p className="nota">{avisoBranco}</p>
           <div className="acoes">
             <button type="button" className="secundario" onClick={() => setEmBranco(null)}>
               Voltar e responder
             </button>
-            <button type="submit">Finalizar mesmo assim</button>
+            <button type="submit">{rotuloConfirmar}</button>
           </div>
         </div>
       )}
