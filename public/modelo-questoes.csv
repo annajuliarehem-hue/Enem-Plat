@@ -1,0 +1,2 @@
+disciplina,assunto,ano_prova,dificuldade,habilidade,enunciado,alt_a,alt_b,alt_c,alt_d,alt_e,gabarito,explicacao,origem,imagem1,legenda1,imagem2,legenda2
+"Física","Cinemática","","1","","Um carro percorre 120 km em 2 horas. Qual é a velocidade média?","40 km/h","50 km/h","60 km/h","80 km/h","240 km/h","C","Velocidade média = distância ÷ tempo = 120 ÷ 2 = 60 km/h.","gerada_ia","","","",""
