@@ -8,13 +8,14 @@ export default async function Cabecalho() {
   const logado = Boolean(claims);
 
   let nome = null;
+  let ehAdmin = false;
   if (claims) {
-    const { data: perfil } = await supabase
-      .from("perfis")
-      .select("nome")
-      .eq("user_id", claims.sub)
-      .maybeSingle();
-    nome = perfil?.nome ?? null;
+    const [perfilRes, adminRes] = await Promise.all([
+      supabase.from("perfis").select("nome").eq("user_id", claims.sub).maybeSingle(),
+      supabase.rpc("sou_admin"),
+    ]);
+    nome = perfilRes.data?.nome ?? null;
+    ehAdmin = Boolean(adminRes.data);
   }
 
   return (
@@ -30,6 +31,7 @@ export default async function Cabecalho() {
             <a href="/desempenho">Desempenho</a>
             <a href="/relatorios">Relatórios</a>
             <a href="/ranking">Ranking</a>
+            {ehAdmin && <a href="/admin">Admin</a>}
             <a
               href="/conta"
               aria-label="Minha conta"
