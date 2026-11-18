@@ -20,7 +20,7 @@ export async function criarConta(formData) {
     password: formData.get("senha"),
   });
   if (error) redirect("/login?erro=cadastro");
-  redirect("/");
+  redirect("/nivelamento");
 }
 
 export async function sair() {
